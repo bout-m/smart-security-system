@@ -1,0 +1,12 @@
+.vscode/
+.env
+mysql_data/
+python_core/__pycache__/
+*.pyc
+dashboard/storage/
+storage/authorized/*.jpg
+storage/authorized/*.jpeg
+storage/authorized/*.png
+storage/intruders/*.jpg
+storage/intruders/*.jpeg
+storage/intruders/*.png

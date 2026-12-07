@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  # --- 1. Base de données ---
+  db:
+    image: mysql:5.7
+    container_name: security_db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: security_system
+    volumes:
+      - ./mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - sec_net
+
+  # --- 2. PHP Dashboard (L'Interface) ---
+  web-dashboard:
+    build: ./dashboard
+    container_name: security_web
+    ports:
+      - "80:80"  # Roud l-bal: ila kan port 80 3amer, dir "8080:80"
+    depends_on:
+      - db
+    volumes:
+      - ./dashboard:/var/www/html
+      - ./storage:/var/www/html/storage
+    networks:
+      - sec_net
+
+  # --- 3. Python App (Camera & AI) ---
+  python-app:
+    build: ./python_core
+    container_name: security_python
+    depends_on:
+      - db
+    volumes:
+      - ./python_core:/app
+      - ./storage:/app/storage
+      # - /dev/video0:/dev/video0  <-- Hiyd commentaire ila kheddam b Webcam USB
+    networks:
+      - sec_net
+    command: python main.py
+
+  # --- 4. phpMyAdmin (ZDNAHA HNA MACHI L-TEHT) ---
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: rootpassword
+    depends_on:
+      - db
+    networks:
+      - sec_net
+
+# --- Networks ---
+networks:
+  sec_net:
+    driver: bridge
